@@ -2380,9 +2380,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "openapi-forge"
-version = "0.1.9"
+version = "0.1.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8012994858a5b3bc8f1e00713defc391a86b075916013302e62dbd7d60dd8d85"
+checksum = "9dd14e17025883662667d434071668b802222f8da4baae1d68cabc8efafc8a61"
 dependencies = [
  "indexmap",
  "pleme-io-takumi",

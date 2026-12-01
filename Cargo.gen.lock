@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "b0f0c0a5e67babdcddcd3b33ee0d29cb894b6abee3a2d1ae17296e6b668d5431",
+  "cargo_lock_sha256": "6d0d02ef926801e5f4c2ce87d454caa895fa5911bb25e492d679a8f4d296dd53",
   "manifest_sha256": {
-    "Cargo.toml": "d53d72e55ff5a291dc81540e94a0cf42ec0a627496655e515ca53bab38fe1a59"
+    "Cargo.toml": "d6ef2688899790f94f6156f9f3a5a26f50a850f788ced63a5e224773b3396dfc"
   },
   "target_resolves": {
     "base": {
@@ -413,7 +413,7 @@
           },
           {
             "name": "openapi_forge",
-            "package_key": "openapi-forge-0.1.9",
+            "package_key": "openapi-forge-0.1.10",
             "kind": "normal",
             "features": [],
             "uses_default_features": true,
@@ -573,7 +573,7 @@
           "std"
         ]
       },
-      "openapi-forge-0.1.9": {
+      "openapi-forge-0.1.10": {
         "runtime_dependencies": [
           {
             "name": "indexmap",
@@ -2970,7 +2970,7 @@
     "once_cell-1.21.4": {
       "edition": "2021"
     },
-    "openapi-forge-0.1.9": {
+    "openapi-forge-0.1.10": {
       "edition": "2024"
     },
     "pleme-io-takumi-0.1.6": {
