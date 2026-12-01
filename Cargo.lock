@@ -159,9 +159,9 @@ dependencies = [
 
 [[package]]
 name = "blake3"
-version = "1.8.8"
+version = "1.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64c0e36294adc8db531500e3f2b8ec75c4af9177271e9c6d33f93609d56e57cd"
+checksum = "68fe79e887dd9b3d00ffb29973ff39df3d99b81e6fefbde49636989bd56264d6"
 dependencies = [
  "arrayvec",
  "cc",
@@ -1859,7 +1859,7 @@ dependencies = [
 
 [[package]]
 name = "iac-forge"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "blake3",
  "meimei",
@@ -3387,9 +3387,9 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "sui-bytecode"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ca02d2352da0ccdf84ed6c4284325a3880fa2bf3c9c77251170fd62e9a1cbe4"
+checksum = "fea39e613988dad1126128146ebfca152ac3ed403e197207bb07ff452d18b8cc"
 dependencies = [
  "rnix",
  "rowan",
@@ -3405,9 +3405,9 @@ dependencies = [
 
 [[package]]
 name = "sui-compat"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf0d6e904cb2c081093b969ea72b27e8346ef85ec0f59b84178a588290e97f4e"
+checksum = "f7bb538f6ed8a71079fe1a47c31421142e58df78c320b9930e0d34481c39a575"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -3426,9 +3426,9 @@ dependencies = [
 
 [[package]]
 name = "sui-eval"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5637ca8f3d2ccd5d94ca096a82e299eff289fa6fe9bd37b6f94fd8223669fe16"
+checksum = "fa3a217e6b945adb73914c084970a03868f55d1a72d06c2b6c5d068556284d4f"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -3471,9 +3471,9 @@ dependencies = [
 
 [[package]]
 name = "sui-graph-store"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9c9b25a9e61e87e2cb8a918ec01be218e2d298da1cb7ab528cc728a6b4a31bb"
+checksum = "6eb21da8ccd7ca0536a661893a2028f11313104c206bb076294ee7368f6f7739"
 dependencies = [
  "blake3",
  "bytecheck",
@@ -3487,9 +3487,9 @@ dependencies = [
 
 [[package]]
 name = "sui-intern"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "37caf323c1a9b46a60104320e17cc361ccf413825dba842f2f2680c4ee87cda6"
+checksum = "de28c3f4c29181adceae0c0a12fbbadd6776443ee35dc20f4205203b9e61ba77"
 dependencies = [
  "blake3",
  "rustc-hash 2.1.3",
@@ -3497,9 +3497,9 @@ dependencies = [
 
 [[package]]
 name = "sui-normalize"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d691639d9491b411caced287b6932e5ba06e9b5acdf87b88898e77ae58a4861"
+checksum = "a24a7755d6b1b91ff21322858f51ce0bf0f44ce88fc1acd27336a6c8fbc80ab7"
 dependencies = [
  "rnix",
  "rowan",
@@ -3509,9 +3509,9 @@ dependencies = [
 
 [[package]]
 name = "sui-resolve"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "edaf5f04cf5ec23772e93988bfc24adacd4006f111d476c9639cff61a67d5598"
+checksum = "eb782c0c08384be63942707e705f2d50bd9e99620f710e3ffdc3a074fe728b83"
 dependencies = [
  "rnix",
  "rowan",
@@ -3521,9 +3521,9 @@ dependencies = [
 
 [[package]]
 name = "sui-spec"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2081728af5b54299f2040e0bd58cee6806ed607160896e13a5dc3b541080d371"
+checksum = "1e78630a40ff799f6b62d1ef36ed0698823fdb34253e76a5e56c42b79e1a70ad"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -3550,9 +3550,9 @@ dependencies = [
 
 [[package]]
 name = "sui-store"
-version = "0.1.243"
+version = "0.1.244"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64adb6609f44e4b34cad9f79eaa457ee8b1bdcf85cb8452ba68ad34e8c5f5f9b"
+checksum = "af888537e28065a31a2b3c966abcd7e5c9ea00f3d307a2376a2654c1f5be10e9"
 dependencies = [
  "async-trait",
  "base64 0.22.1",

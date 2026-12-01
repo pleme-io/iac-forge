@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "6d0d02ef926801e5f4c2ce87d454caa895fa5911bb25e492d679a8f4d296dd53",
+  "cargo_lock_sha256": "f4655b83b4447a22dbf5293c31cf5ed36f58dd3c88004db89f5febb0273001c3",
   "manifest_sha256": {
-    "Cargo.toml": "d6ef2688899790f94f6156f9f3a5a26f50a850f788ced63a5e224773b3396dfc"
+    "Cargo.toml": "3baf9f797a067c10ed0a877401fbffa82fde97910a232d9835c7a4a3967d7f56"
   },
   "target_resolves": {
     "base": {
@@ -389,11 +389,11 @@
         "build_dependencies": [],
         "features": []
       },
-      "iac-forge-0.2.0": {
+      "iac-forge-0.2.1": {
         "runtime_dependencies": [
           {
             "name": "blake3",
-            "package_key": "blake3-1.8.8",
+            "package_key": "blake3-1.8.9",
             "kind": "normal",
             "features": [],
             "uses_default_features": true,
@@ -1687,7 +1687,7 @@
     "targets": {
       "aarch64-apple-darwin": {
         "overrides": {
-          "blake3-1.8.8": {
+          "blake3-1.8.9": {
             "runtime_dependencies": [
               {
                 "name": "arrayvec",
@@ -1840,7 +1840,7 @@
       },
       "aarch64-unknown-linux-gnu": {
         "overrides": {
-          "blake3-1.8.8": {
+          "blake3-1.8.9": {
             "runtime_dependencies": [
               {
                 "name": "arrayvec",
@@ -2036,7 +2036,7 @@
       },
       "aarch64-unknown-linux-musl": {
         "overrides": {
-          "blake3-1.8.8": {
+          "blake3-1.8.9": {
             "runtime_dependencies": [
               {
                 "name": "arrayvec",
@@ -2232,7 +2232,7 @@
       },
       "x86_64-apple-darwin": {
         "overrides": {
-          "blake3-1.8.8": {
+          "blake3-1.8.9": {
             "runtime_dependencies": [
               {
                 "name": "arrayvec",
@@ -2410,7 +2410,7 @@
       },
       "x86_64-unknown-linux-gnu": {
         "overrides": {
-          "blake3-1.8.8": {
+          "blake3-1.8.9": {
             "runtime_dependencies": [
               {
                 "name": "arrayvec",
@@ -2631,7 +2631,7 @@
       },
       "x86_64-unknown-linux-musl": {
         "overrides": {
-          "blake3-1.8.8": {
+          "blake3-1.8.9": {
             "runtime_dependencies": [
               {
                 "name": "arrayvec",
@@ -2868,7 +2868,7 @@
     "bitflags-2.13.2": {
       "edition": "2021"
     },
-    "blake3-1.8.8": {
+    "blake3-1.8.9": {
       "edition": "2024",
       "build_script": "build.rs"
     },
@@ -2937,7 +2937,7 @@
     "hashbrown-0.17.2": {
       "edition": "2024"
     },
-    "iac-forge-0.2.0": {
+    "iac-forge-0.2.1": {
       "edition": "2024",
       "lib_target": {
         "name": "iac_forge",
