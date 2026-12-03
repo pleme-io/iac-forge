@@ -3,14 +3,9 @@ name: ci
 on: [push, pull_request]
 
 jobs:
-  cargo-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all -- --check
-        continue-on-error: true
-      - run: cargo test --workspace
+  check:
+    uses: pleme-io/substrate/.github/workflows/cargo-ci.yml@main
+    with:
+      fmt-check: false
+      nix-tests-min-passed: '1'
+    secrets: inherit

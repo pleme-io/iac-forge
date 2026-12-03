@@ -143,6 +143,7 @@ permissions:
 
 jobs:
   test:
+    if: ${{ vars.PLEME_RUNNER_CARGO == 'on' }}
     name: cargo test
     runs-on: ubuntu-latest
 
