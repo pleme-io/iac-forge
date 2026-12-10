@@ -119,6 +119,23 @@ fn schema_marks(api: &Spec, schema_name: &str) -> BTreeMap<String, PropertyMarks
     out
 }
 
+#[must_use]
+pub fn noop_markers(api: &Spec, schema_name: &str) -> BTreeMap<String, NoopMarker> {
+    schema_marks(api, schema_name)
+        .into_iter()
+        .filter_map(|(name, marks)| marks.noop.map(|m| (name, m)))
+        .collect()
+}
+
+#[must_use]
+pub fn deprecated_enum_values(api: &Spec, schema_name: &str) -> BTreeMap<String, Vec<String>> {
+    schema_marks(api, schema_name)
+        .into_iter()
+        .filter(|(_, marks)| !marks.deprecated_enum.is_empty())
+        .map(|(name, marks)| (name, marks.deprecated_enum))
+        .collect()
+}
+
 fn with_deprecated_enum(
     enum_values: Option<&Vec<String>>,
     deprecated: &[String],

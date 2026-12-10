@@ -66,7 +66,10 @@ pub use ir::{
 pub use naming::{
     strip_provider_prefix, to_camel_case, to_kebab_case, to_pascal_case, to_snake_case,
 };
-pub use resolve::{resolve_action, resolve_data_source, resolve_provider, resolve_resource};
+pub use resolve::{
+    deprecated_enum_values, noop_markers, resolve_action, resolve_data_source, resolve_provider,
+    resolve_resource,
+};
 pub use spec::{
     ActionMapping, AuthConfig, ConfigLoader, CrudMapping, DataSourceMeta, DataSourceSpec,
     FieldOverride, IdentityConfig, ProviderDefaults, ProviderMeta, ProviderSpec, ReadMapping,

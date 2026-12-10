@@ -95,3 +95,17 @@ fn unmarked_attribute_emission_is_unchanged() {
     assert!(!a.to_sexpr().emit().contains(":noop"));
     assert!(!serde_json::to_string(a).expect("json").contains("noop"));
 }
+
+#[test]
+fn noop_markers_lookup_names_the_marked_properties() {
+    let markers = iac_forge::noop_markers(&noop::carried_spec(), "CreateWidget");
+    assert_eq!(markers.get(noop::NOOP_API), Some(&noop::marker()));
+    assert!(!markers.contains_key(noop::DEPRECATED_ONLY_API));
+    assert!(!markers.contains_key(noop::KEPT_API));
+    assert!(iac_forge::noop_markers(&noop::old_spec(), "CreateWidget").is_empty());
+    let enums = iac_forge::deprecated_enum_values(&noop::carried_spec(), "CreateWidget");
+    assert_eq!(
+        enums.get(noop::ENUM_API),
+        Some(&vec![noop::DEPRECATED_ENUM_VALUE.to_string()])
+    );
+}

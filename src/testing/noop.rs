@@ -22,7 +22,7 @@ pub const REMOVED_IN: &str = "4.2.0";
 pub const SINCE: &str = "2026-12-01";
 pub const NOTE: &str = "the API ignores legacy mode";
 
-const RESOURCE_TOML: &str = r#"
+pub const RESOURCE_TOML: &str = r#"
 [resource]
 name = "acme_widget"
 description = "Widget"
@@ -47,7 +47,7 @@ force_new_fields = ["name", "legacy-mode"]
 "item_legacy_mode" = "legacy_mode"
 "#;
 
-const DATA_SOURCE_TOML: &str = r#"
+pub const DATA_SOURCE_TOML: &str = r#"
 [data_source]
 name = "acme_widget_info"
 description = "Widget info"
