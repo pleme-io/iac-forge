@@ -196,6 +196,7 @@ fn iac_attribute_reversible() {
         enum_values: None,
         read_path: Some("path".into()),
         update_only: false,
+        noop: None,
     };
     assert_strict_reversible(attr);
 }

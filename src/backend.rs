@@ -778,6 +778,7 @@ mod tests {
             enum_values: None,
             read_path: None,
             update_only: false,
+            noop: None,
         });
         let errors = backend.validate_resource(&resource, &provider);
         assert!(errors.is_empty());

@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, HashSet};
 
-use openapi_forge::{Field, Spec};
+use openapi_forge::{Field, SchemaObject, Spec};
 
 use crate::error::IacForgeError;
 use crate::ir::{
     AuthInfo, CrudInfo, IacAction, IacAttribute, IacDataSource, IacProvider, IacResource,
-    IdentityInfo,
+    IdentityInfo, NoopMarker,
 };
 use crate::naming::to_snake_case;
 use crate::spec::{DataSourceSpec, FieldOverride, ProviderDefaults, ProviderSpec, ResourceSpec};
@@ -22,9 +22,123 @@ use crate::type_map::{apply_enum_constraint, openapi_to_iac};
 /// - `reverse_mapping`: maps canonical name -> API response read path
 /// - `is_resource`: `true` for resources, `false` for data sources
 /// - `update_only`: whether this field is update-only (only meaningful for resources)
+#[derive(Debug, Clone, Default)]
+struct PropertyMarks {
+    noop: Option<NoopMarker>,
+    deprecated_enum: Vec<String>,
+}
+
+fn ref_target<'a>(api: &'a Spec, schema: &SchemaObject) -> Option<&'a SchemaObject> {
+    schema
+        .ref_path
+        .as_deref()
+        .and_then(|r| r.rsplit('/').next())
+        .and_then(|name| api.schema(name).ok())
+}
+
+fn noop_of(schema: &SchemaObject) -> Option<NoopMarker> {
+    schema
+        .extensions
+        .get(NoopMarker::EXTENSION)
+        .and_then(NoopMarker::from_extension)
+}
+
+fn deprecated_enum_of(schema: &SchemaObject) -> Vec<String> {
+    schema
+        .extensions
+        .get(NoopMarker::DEPRECATED_ENUM_EXTENSION)
+        .and_then(serde_json::Value::as_array)
+        .map(|values| {
+            values
+                .iter()
+                .map(|v| match v {
+                    serde_json::Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn property_marks_of(
+    api: &Spec,
+    prop: &SchemaObject,
+    inherited: Option<&NoopMarker>,
+) -> PropertyMarks {
+    let target = ref_target(api, prop);
+    let noop = noop_of(prop)
+        .or_else(|| target.and_then(noop_of))
+        .or_else(|| inherited.cloned());
+    let mut deprecated_enum = deprecated_enum_of(prop);
+    if let Some(t) = target {
+        for v in deprecated_enum_of(t) {
+            if !deprecated_enum.contains(&v) {
+                deprecated_enum.push(v);
+            }
+        }
+    }
+    PropertyMarks {
+        noop,
+        deprecated_enum,
+    }
+}
+
+fn collect_marks(
+    api: &Spec,
+    schema: &SchemaObject,
+    inherited: Option<&NoopMarker>,
+    visited: &mut Vec<String>,
+    out: &mut BTreeMap<String, PropertyMarks>,
+) {
+    let own = noop_of(schema);
+    let scope = own.as_ref().or(inherited);
+    for item in &schema.all_of {
+        match item.ref_path.as_deref().and_then(|r| r.rsplit('/').next()) {
+            Some(name) => {
+                if !visited.iter().any(|v| v == name) {
+                    visited.push(name.to_string());
+                    if let Ok(referenced) = api.schema(name) {
+                        collect_marks(api, referenced, scope, visited, out);
+                    }
+                }
+            }
+            None => collect_marks(api, item, scope, visited, out),
+        }
+    }
+    for (name, prop) in &schema.properties {
+        out.insert(name.clone(), property_marks_of(api, prop, scope));
+    }
+}
+
+fn schema_marks(api: &Spec, schema_name: &str) -> BTreeMap<String, PropertyMarks> {
+    let mut out = BTreeMap::new();
+    if let Ok(schema) = api.schema(schema_name) {
+        let mut visited = vec![schema_name.to_string()];
+        collect_marks(api, schema, None, &mut visited, &mut out);
+    }
+    out
+}
+
+fn with_deprecated_enum(
+    enum_values: Option<&Vec<String>>,
+    deprecated: &[String],
+) -> Option<Vec<String>> {
+    if deprecated.is_empty() {
+        return enum_values.cloned();
+    }
+    let mut values = enum_values.cloned().unwrap_or_default();
+    for v in deprecated {
+        if !values.contains(v) {
+            values.push(v.clone());
+        }
+    }
+    Some(values)
+}
+
 #[allow(clippy::fn_params_excessive_bools)]
 fn build_attribute(
     field: &Field,
+    marks: Option<&PropertyMarks>,
     override_cfg: Option<&FieldOverride>,
     force_new_fields: &[String],
     reverse_mapping: &BTreeMap<String, String>,
@@ -46,9 +160,15 @@ fn build_attribute(
         false
     };
 
+    let noop = marks.and_then(|m| m.noop.clone());
+    let enum_values = with_deprecated_enum(
+        field.enum_values.as_ref(),
+        marks.map_or(&[][..], |m| m.deprecated_enum.as_slice()),
+    );
+
     let type_override = override_cfg.and_then(|o| o.type_override.as_deref());
     let iac_type = openapi_to_iac(&field.type_info, type_override);
-    let iac_type = apply_enum_constraint(iac_type, &field.enum_values);
+    let iac_type = apply_enum_constraint(iac_type, &enum_values);
 
     let (required, computed_final, update_only_final) = if is_resource {
         let req = if computed { false } else { field.required };
@@ -65,6 +185,26 @@ fn build_attribute(
 
     let read_path = reverse_mapping.get(&canonical).cloned();
 
+    if noop.is_some() {
+        return Some(IacAttribute {
+            api_name: field.name.clone(),
+            canonical_name: canonical,
+            description,
+            iac_type,
+            required: false,
+            optional: true,
+            computed: !is_resource,
+            sensitive,
+            json_encoded: false,
+            immutable: false,
+            default_value: None,
+            enum_values,
+            read_path: None,
+            update_only: false,
+            noop,
+        });
+    }
+
     Some(IacAttribute {
         api_name: field.name.clone(),
         canonical_name: canonical,
@@ -77,9 +217,10 @@ fn build_attribute(
         json_encoded: false,
         immutable,
         default_value: field.default.clone(),
-        enum_values: field.enum_values.clone(),
+        enum_values,
         read_path,
         update_only: update_only_final,
+        noop: None,
     })
 }
 
@@ -104,6 +245,7 @@ pub fn resolve_resource(
         )));
     }
     let create_fields = api.fields(&resource.crud.create_schema)?;
+    let create_marks = schema_marks(api, &resource.crud.create_schema);
 
     let update_required: HashSet<String> =
         if let Some(ref update_schema) = resource.crud.update_schema {
@@ -140,6 +282,7 @@ pub fn resolve_resource(
 
         if let Some(attr) = build_attribute(
             field,
+            create_marks.get(&field.name),
             override_cfg,
             &resource.identity.force_new_fields,
             &reverse_mapping,
@@ -195,6 +338,7 @@ pub fn resolve_action(
     })?;
 
     let request_fields = api.fields(&action.schema)?;
+    let request_marks = schema_marks(api, &action.schema);
 
     let skip_fields: HashSet<&str> = defaults.skip_fields.iter().map(String::as_str).collect();
 
@@ -211,6 +355,7 @@ pub fn resolve_action(
 
         if let Some(attr) = build_attribute(
             field,
+            request_marks.get(&field.name),
             override_cfg,
             // Actions have no force-replace semantics; the field has no
             // longer-term identity for the runner to track.
@@ -250,6 +395,7 @@ pub fn resolve_data_source(
     defaults: &ProviderDefaults,
 ) -> Result<IacDataSource, IacForgeError> {
     let read_fields = api.fields(&ds.read.schema)?;
+    let read_marks = schema_marks(api, &ds.read.schema);
 
     let skip_fields: HashSet<&str> = defaults.skip_fields.iter().map(String::as_str).collect();
 
@@ -268,9 +414,15 @@ pub fn resolve_data_source(
 
         let override_cfg = ds.fields.get(&field.name);
 
-        if let Some(attr) =
-            build_attribute(field, override_cfg, &[], &reverse_mapping, false, false)
-        {
+        if let Some(attr) = build_attribute(
+            field,
+            read_marks.get(&field.name),
+            override_cfg,
+            &[],
+            &reverse_mapping,
+            false,
+            false,
+        ) {
             attributes.push(attr);
         }
     }

@@ -9,7 +9,7 @@
 
 use crate::ir::{
     AuthInfo, CrudInfo, IacAction, IacAttribute, IacDataSource, IacProvider, IacResource, IacType,
-    IdentityInfo,
+    IdentityInfo, NoopMarker,
 };
 use crate::sexpr::{FromSExpr, SExpr, SExprError, ToSExpr, parse_struct, struct_expr, take_field};
 
@@ -140,7 +140,7 @@ fn json_from_sexpr(s: &SExpr) -> Result<serde_json::Value, SExprError> {
 
 impl ToSExpr for IacAttribute {
     fn to_sexpr(&self) -> SExpr {
-        struct_expr(
+        let base = struct_expr(
             "attribute",
             vec![
                 ("api-name", self.api_name.to_sexpr()),
@@ -163,7 +163,41 @@ impl ToSExpr for IacAttribute {
                 ("read-path", self.read_path.to_sexpr()),
                 ("update-only", self.update_only.to_sexpr()),
             ],
+        );
+        match (&self.noop, base) {
+            (Some(marker), SExpr::List(mut items)) => {
+                items.push(SExpr::List(vec![
+                    SExpr::Symbol(":noop".into()),
+                    marker.to_sexpr(),
+                ]));
+                SExpr::List(items)
+            }
+            (_, other) => other,
+        }
+    }
+}
+
+impl ToSExpr for NoopMarker {
+    fn to_sexpr(&self) -> SExpr {
+        struct_expr(
+            "noop",
+            vec![
+                ("removed-in", self.removed_in.to_sexpr()),
+                ("since", self.since.to_sexpr()),
+                ("note", self.note.to_sexpr()),
+            ],
         )
+    }
+}
+
+impl FromSExpr for NoopMarker {
+    fn from_sexpr(s: &SExpr) -> Result<Self, SExprError> {
+        let fields = parse_struct(s, "noop")?;
+        Ok(Self {
+            removed_in: String::from_sexpr(take_field(&fields, "removed-in")?)?,
+            since: String::from_sexpr(take_field(&fields, "since")?)?,
+            note: String::from_sexpr(take_field(&fields, "note")?)?,
+        })
     }
 }
 
@@ -188,6 +222,10 @@ impl FromSExpr for IacAttribute {
             enum_values: Option::<Vec<String>>::from_sexpr(take_field(&fields, "enum-values")?)?,
             read_path: Option::<String>::from_sexpr(take_field(&fields, "read-path")?)?,
             update_only: bool::from_sexpr(take_field(&fields, "update-only")?)?,
+            noop: fields
+                .get("noop")
+                .map(|v| NoopMarker::from_sexpr(v))
+                .transpose()?,
         })
     }
 }

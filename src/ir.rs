@@ -135,6 +135,50 @@ pub struct IacAttribute {
     pub read_path: Option<String>,
     /// Whether this field exists only in the update schema (not in create).
     pub update_only: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub noop: Option<NoopMarker>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
+pub struct NoopMarker {
+    #[serde(default)]
+    pub removed_in: String,
+    #[serde(default)]
+    pub since: String,
+    #[serde(default)]
+    pub note: String,
+}
+
+impl NoopMarker {
+    pub const EXTENSION: &'static str = "x-pleme-noop";
+    pub const DEPRECATED_ENUM_EXTENSION: &'static str = "x-pleme-deprecated-enum";
+
+    #[must_use]
+    pub fn from_extension(value: &serde_json::Value) -> Option<Self> {
+        serde_json::from_value(value.clone()).ok()
+    }
+
+    #[must_use]
+    pub fn message(&self) -> String {
+        let mut out = String::from("deprecated, has no effect");
+        if !self.note.is_empty() {
+            out.push_str(": ");
+            out.push_str(&self.note);
+        }
+        let mut tail = Vec::new();
+        if !self.removed_in.is_empty() {
+            tail.push(format!("removed in {}", self.removed_in));
+        }
+        if !self.since.is_empty() {
+            tail.push(format!("since {}", self.since));
+        }
+        if !tail.is_empty() {
+            out.push_str(" (");
+            out.push_str(&tail.join(", "));
+            out.push(')');
+        }
+        out
+    }
 }
 
 impl Default for IacAttribute {
@@ -154,11 +198,27 @@ impl Default for IacAttribute {
             enum_values: None,
             read_path: None,
             update_only: false,
+            noop: None,
         }
     }
 }
 
 impl IacAttribute {
+    #[must_use]
+    pub fn is_noop(&self) -> bool {
+        self.noop.is_some()
+    }
+
+    #[must_use]
+    pub fn is_sent(&self) -> bool {
+        self.noop.is_none()
+    }
+
+    #[must_use]
+    pub fn deprecation_message(&self) -> Option<String> {
+        self.noop.as_ref().map(NoopMarker::message)
+    }
+
     /// Whether this attribute is a user-provided input.
     ///
     /// An attribute is an input if it is required, optional, or not computed.
@@ -646,6 +706,7 @@ mod tests {
             enum_values: None,
             read_path: None,
             update_only: false,
+            noop: None,
         };
         assert_eq!(attr.to_string(), "name: string (required)");
 
@@ -705,6 +766,7 @@ mod tests {
                 enum_values: None,
                 read_path: None,
                 update_only: false,
+                noop: None,
             }],
             identity: IdentityInfo {
                 id_field: "name".to_string(),
@@ -1049,6 +1111,7 @@ mod tests {
             enum_values: None,
             read_path: None,
             update_only: false,
+            noop: None,
         };
         assert_eq!(attr.to_string(), "tags: list<string> (optional)");
     }
@@ -1154,6 +1217,7 @@ mod tests {
             enum_values: Some(vec!["a".into(), "b".into()]),
             read_path: Some("response_key".to_string()),
             update_only: true,
+            noop: None,
         };
         let json = serde_json::to_string(&attr).expect("serialize");
         let roundtripped: IacAttribute = serde_json::from_str(&json).expect("deserialize");

@@ -3,12 +3,13 @@
 //! Use these helpers in backend tests to avoid duplicating test data construction.
 
 pub mod fixtures;
+pub mod noop;
 
 use std::collections::BTreeMap;
 
 use crate::ir::{
     AuthInfo, CrudInfo, IacAttribute, IacDataSource, IacProvider, IacResource, IacType,
-    IdentityInfo,
+    IdentityInfo, NoopMarker,
 };
 
 /// Create a minimal test provider.
@@ -154,6 +155,7 @@ pub struct TestAttributeBuilder {
     enum_values: Option<Vec<String>>,
     read_path: Option<String>,
     update_only: bool,
+    noop: Option<NoopMarker>,
 }
 
 impl TestAttributeBuilder {
@@ -175,6 +177,7 @@ impl TestAttributeBuilder {
             enum_values: None,
             read_path: None,
             update_only: false,
+            noop: None,
         }
     }
 
@@ -255,6 +258,12 @@ impl TestAttributeBuilder {
         self
     }
 
+    #[must_use]
+    pub fn noop(mut self, marker: NoopMarker) -> Self {
+        self.noop = Some(marker);
+        self
+    }
+
     /// Build the `IacAttribute`.
     #[must_use]
     pub fn build(self) -> IacAttribute {
@@ -273,6 +282,7 @@ impl TestAttributeBuilder {
             enum_values: self.enum_values,
             read_path: self.read_path,
             update_only: self.update_only,
+            noop: self.noop,
         }
     }
 }

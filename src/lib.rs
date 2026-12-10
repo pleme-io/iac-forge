@@ -61,7 +61,7 @@ pub use backend::{ArtifactKind, Backend, GeneratedArtifact, NamingConvention};
 pub use error::IacForgeError;
 pub use ir::{
     AuthInfo, CrudInfo, HasAttributes, IacAction, IacAttribute, IacDataSource, IacProvider,
-    IacResource, IacType, IdentityInfo,
+    IacResource, IacType, IdentityInfo, NoopMarker,
 };
 pub use naming::{
     strip_provider_prefix, to_camel_case, to_kebab_case, to_pascal_case, to_snake_case,

@@ -79,6 +79,7 @@ fn arb_iac_attribute_shallow() -> impl Strategy<Value = IacAttribute> {
                 enum_values: None,
                 read_path: None,
                 update_only: false,
+                noop: None,
             },
         )
 }
@@ -125,6 +126,7 @@ fn arb_iac_attribute() -> impl Strategy<Value = IacAttribute> {
                 enum_values,
                 read_path,
                 update_only,
+                noop: None,
             },
         )
 }
