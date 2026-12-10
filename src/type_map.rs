@@ -50,7 +50,8 @@ pub fn openapi_to_iac(field_type: &FieldType, type_override: Option<&str>) -> Ia
             values: values.iter().map(ToString::to_string).collect(),
             underlying: Box::new(openapi_to_iac(underlying, None)),
         },
-        FieldType::Any => IacType::Any,
+        FieldType::Any | FieldType::Null => IacType::Any,
+        FieldType::Nullable(inner) => openapi_to_iac(inner, None),
         other => panic!("unsupported FieldType variant: {other:?} — add an explicit mapping"),
     }
 }
@@ -78,6 +79,22 @@ mod tests {
         assert_eq!(openapi_to_iac(&FieldType::Number, None), IacType::Numeric);
         assert_eq!(openapi_to_iac(&FieldType::Boolean, None), IacType::Boolean);
         assert_eq!(openapi_to_iac(&FieldType::Any, None), IacType::Any);
+    }
+
+    #[test]
+    fn nullable_maps_to_its_inner_type_and_null_to_any() {
+        assert_eq!(
+            openapi_to_iac(&FieldType::Nullable(Box::new(FieldType::String)), None),
+            IacType::String
+        );
+        assert_eq!(
+            openapi_to_iac(
+                &FieldType::Array(Box::new(FieldType::Nullable(Box::new(FieldType::Integer)))),
+                None
+            ),
+            IacType::List(Box::new(IacType::Integer))
+        );
+        assert_eq!(openapi_to_iac(&FieldType::Null, None), IacType::Any);
     }
 
     #[test]
