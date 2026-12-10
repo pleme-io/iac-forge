@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "f4655b83b4447a22dbf5293c31cf5ed36f58dd3c88004db89f5febb0273001c3",
+  "cargo_lock_sha256": "babed49848693fc9ec342b06228094702664438177b09286ee01adaae3d2623d",
   "manifest_sha256": {
-    "Cargo.toml": "3baf9f797a067c10ed0a877401fbffa82fde97910a232d9835c7a4a3967d7f56"
+    "Cargo.toml": "b1daf5615d7df30d601c3b9bf11a5222945a5e52c5afe1a3d10a704c142881b6"
   },
   "target_resolves": {
     "base": {
@@ -389,7 +389,7 @@
         "build_dependencies": [],
         "features": []
       },
-      "iac-forge-0.2.1": {
+      "iac-forge-0.2.2": {
         "runtime_dependencies": [
           {
             "name": "blake3",
@@ -2937,7 +2937,7 @@
     "hashbrown-0.17.2": {
       "edition": "2024"
     },
-    "iac-forge-0.2.1": {
+    "iac-forge-0.2.2": {
       "edition": "2024",
       "lib_target": {
         "name": "iac_forge",

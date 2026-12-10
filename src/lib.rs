@@ -44,6 +44,8 @@ pub mod sexpr_diff;
 mod sexpr_ir;
 /// TOML spec types for resources, data sources, and providers.
 pub mod spec;
+/// Consumer-visible surface model and the superset judge (GS-13).
+pub mod surface;
 /// Rust-level sui integration — in-process Nix transforms.
 #[cfg(feature = "sui-eval")]
 pub mod sui_transform;
