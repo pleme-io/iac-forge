@@ -235,13 +235,23 @@ pub fn data_source_spec() -> DataSourceSpec {
 }
 
 #[must_use]
+pub fn old_spec_text() -> String {
+    format!("{PATHS}{OLD_SCHEMAS}")
+}
+
+#[must_use]
+pub fn carried_spec_text() -> String {
+    format!("{PATHS}{CARRIED_SCHEMAS}")
+}
+
+#[must_use]
 pub fn old_spec() -> Spec {
-    Spec::from_str(&format!("{PATHS}{OLD_SCHEMAS}")).expect("noop fixture old spec")
+    Spec::from_str(&old_spec_text()).expect("noop fixture old spec")
 }
 
 #[must_use]
 pub fn carried_spec() -> Spec {
-    Spec::from_str(&format!("{PATHS}{CARRIED_SCHEMAS}")).expect("noop fixture carried spec")
+    Spec::from_str(&carried_spec_text()).expect("noop fixture carried spec")
 }
 
 #[must_use]
