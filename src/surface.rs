@@ -207,8 +207,58 @@ pub struct Judgement {
     pub new: Option<Side>,
     pub additions: usize,
     pub violations: Vec<Violation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub waived: Vec<Waived>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unused_waivers: Vec<Waiver>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Waiver {
+    pub kind: ViolationKind,
+    pub path: Vec<String>,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Waived {
+    pub violation: Violation,
+    pub reason: String,
+}
+
+impl Judgement {
+    #[must_use]
+    pub fn with_waivers(mut self, waivers: &[Waiver]) -> Self {
+        if self.verdict == Verdict::Error {
+            return self;
+        }
+        let mut used = vec![false; waivers.len()];
+        let mut kept = Vec::new();
+        for v in std::mem::take(&mut self.violations) {
+            match waivers.iter().position(|w| w.kind == v.kind && w.path == v.path) {
+                Some(i) => {
+                    used[i] = true;
+                    self.waived.push(Waived { violation: v, reason: waivers[i].reason.clone() });
+                }
+                None => kept.push(v),
+            }
+        }
+        self.violations = kept;
+        self.unused_waivers = waivers
+            .iter()
+            .zip(&used)
+            .filter(|(_, u)| !**u)
+            .map(|(w, _)| w.clone())
+            .collect();
+        self.verdict = if self.violations.is_empty() && self.unused_waivers.is_empty() {
+            Verdict::Superset
+        } else {
+            Verdict::Narrowed
+        };
+        self
+    }
 }
 
 impl Judgement {
@@ -220,6 +270,8 @@ impl Judgement {
             new: None,
             additions: 0,
             violations: Vec::new(),
+            waived: Vec::new(),
+            unused_waivers: Vec::new(),
             error: Some(message.into()),
         }
     }
@@ -250,6 +302,8 @@ pub fn judge(old: &Surface, new: &Surface, widening: &dyn Widening) -> Judgement
         new: Some(new.into()),
         additions,
         violations,
+        waived: Vec::new(),
+        unused_waivers: Vec::new(),
         error: None,
     }
 }
@@ -550,6 +604,20 @@ mod tests {
         assert_eq!(judge(&a, &b, &NoWidening).verdict.exit_code(), 2);
         assert_eq!(a.digest(), a.clone().digest());
         assert_ne!(a.digest(), b.digest());
+    }
+
+    #[test]
+    fn a_waiver_names_its_violation_and_an_unused_waiver_is_red() {
+        let old = surface(&[("a", option("str", false, None)), ("b", option("str", false, None))]);
+        let new = surface(&[("a", option("str", false, None))]);
+        let path = vec!["module:m".to_string(), "option:b".to_string()];
+        let waiver = Waiver { kind: ViolationKind::Removed, path, reason: "r".into() };
+        let j = judge(&old, &new, &NoWidening).with_waivers(&[waiver.clone()]);
+        assert_eq!(j.verdict, Verdict::Superset);
+        assert_eq!(j.waived.len(), 1);
+        let clean = judge(&new, &new, &NoWidening).with_waivers(&[waiver]);
+        assert_eq!(clean.verdict, Verdict::Narrowed);
+        assert_eq!(clean.unused_waivers.len(), 1);
     }
 
     #[test]
